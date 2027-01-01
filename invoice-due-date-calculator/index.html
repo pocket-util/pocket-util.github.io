@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Free Australian invoice due date calculator. Add calendar or business-day payment terms and calculate the due date instantly in your browser.">
+<title>Invoice Due Date Calculator | pocket-util</title>
+<style>
+:root{color-scheme:light;--bg:#f5f7fb;--card:#fff;--ink:#172033;--muted:#657087;--line:#dfe5ef;--accent:#5b4bdb;--accent2:#eeeaff;--good:#16794b;--shadow:0 14px 40px rgba(30,42,70,.08)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{width:min(760px,calc(100% - 32px));margin:48px auto}
+a{color:var(--accent);text-decoration:none}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px}.brand{font-weight:800;letter-spacing:-.03em}.tag{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:5px 10px}
+h1{font-size:clamp(30px,6vw,44px);line-height:1.08;letter-spacing:-.045em;margin:0 0 12px}.intro{color:var(--muted);margin:0 0 28px;max-width:600px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:var(--shadow)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.field{display:flex;flex-direction:column;gap:7px}.field.full{grid-column:1/-1}label{font-size:13px;font-weight:700;color:#39445a}
+input,select{width:100%;min-height:48px;border:1px solid #cfd7e5;border-radius:11px;padding:0 13px;font:inherit;color:var(--ink);background:white}input:focus,select:focus{outline:3px solid #dedaff;border-color:var(--accent)}
+.hint{font-size:12px;color:var(--muted)}.result{margin-top:22px;background:var(--accent2);border:1px solid #dedaff;border-radius:16px;padding:20px}.result-label{font-size:12px;text-transform:uppercase;letter-spacing:.08em;font-weight:800;color:#5548b8}.date{font-size:clamp(27px,5vw,36px);font-weight:850;letter-spacing:-.04em;margin:3px 0;color:#28205f}.sub{color:#514b78;font-size:14px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}button{border:0;border-radius:11px;padding:12px 17px;font:700 14px system-ui;cursor:pointer}.primary{background:var(--accent);color:white}.secondary{background:#f0f2f7;color:#30394d}.note{font-size:13px;color:var(--muted);margin:18px 2px 0}.foot{margin:22px 2px;color:var(--muted);font-size:12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media(max-width:560px){main{margin:28px auto}.panel{padding:18px}.grid{grid-template-columns:1fr}.field.full{grid-column:auto}.top{margin-bottom:22px}}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><a class="brand" href="https://pocket-util.github.io/">pocket-util</a><span class="tag">Free · Runs in your browser</span></div>
+  <h1>Invoice due date calculator</h1>
+  <p class="intro">Work out when an invoice is due. Choose calendar days or business days, add your payment terms, and get a clear due date instantly.</p>
+  <section class="panel" aria-label="Invoice due date calculator">
+    <div class="grid">
+      <div class="field">
+        <label for="invoiceDate">Invoice date</label>
+        <input id="invoiceDate" type="date">
+      </div>
+      <div class="field">
+        <label for="terms">Payment terms</label>
+        <input id="terms" type="number" min="0" max="3650" step="1" value="14">
+      </div>
+      <div class="field">
+        <label for="unit">Count as</label>
+        <select id="unit"><option value="calendar">Calendar days</option><option value="business">Business days (Mon–Fri)</option></select>
+      </div>
+      <div class="field">
+        <label for="adjust">If due date falls on a weekend</label>
+        <select id="adjust"><option value="none">Keep the calculated date</option><option value="next">Move to next Monday</option><option value="previous">Move to previous Friday</option></select>
+      </div>
+    </div>
+    <div class="result" aria-live="polite">
+      <div class="result-label">Invoice due date</div>
+      <div class="date" id="dueDate">—</div>
+      <div class="sub" id="detail">Enter an invoice date to calculate.</div>
+    </div>
+    <div class="actions">
+      <button class="primary" id="copy" type="button">Copy result</button>
+      <button class="secondary" id="reset" type="button">Reset</button>
+    </div>
+    <p class="note">Business days exclude Saturdays and Sundays only. Public holidays are not automatically excluded.</p>
+  </section>
+  <div class="foot"><span>Private by design · No uploads · No tracking</span><span>© <span id="year"></span> pocket-util</span></div>
+</main>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const dateInput = $('invoiceDate'), termsInput = $('terms'), unitInput = $('unit'), adjustInput = $('adjust');
+  const fmt = new Intl.DateTimeFormat('en-AU',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
+  const iso = d => `${d.getUTCFullYear()}-${String(d.getUTCMonth()+1).padStart(2,'0')}-${String(d.getUTCDate()).padStart(2,'0')}`;
+  const parse = s => { if(!s) return null; const [y,m,d]=s.split('-').map(Number); return new Date(Date.UTC(y,m-1,d)); };
+  const addCalendar = (d,n) => { const x=new Date(d); x.setUTCDate(x.getUTCDate()+n); return x; };
+  function addBusiness(d,n){
+    const x=new Date(d), step=n<0?-1:1; let left=Math.abs(n);
+    while(left>0){x.setUTCDate(x.getUTCDate()+step);const day=x.getUTCDay();if(day!==0&&day!==6)left--;}
+    return x;
+  }
+  function calculate(){
+    const start=parse(dateInput.value), raw=termsInput.value;
+    if(!start || raw===''){ $('dueDate').textContent='—';$('detail').textContent='Enter an invoice date and payment terms.';return null; }
+    const n=Number(raw);
+    if(!Number.isInteger(n)||n<0||n>3650){$('dueDate').textContent='—';$('detail').textContent='Enter a whole number from 0 to 3,650.';return null;}
+    let due=unitInput.value==='business'?addBusiness(start,n):addCalendar(start,n);
+    const original=new Date(due), day=due.getUTCDay();
+    if(adjustInput.value==='next'&&day===6)due=addCalendar(due,2);
+    if(adjustInput.value==='next'&&day===0)due=addCalendar(due,1);
+    if(adjustInput.value==='previous'&&day===6)due=addCalendar(due,-1);
+    if(adjustInput.value==='previous'&&day===0)due=addCalendar(due,-2);
+    $('dueDate').textContent=fmt.format(due);
+    const unit=unitInput.value==='business'?'business':'calendar';
+    const moved=iso(original)!==iso(due);
+    $('detail').textContent=`${n} ${unit} day${n===1?'':'s'} after ${fmt.format(start)}${moved?` · Weekend adjustment from ${fmt.format(original)}`:''}.`;
+    return {due, start, n, unit};
+  }
+  [dateInput,termsInput,unitInput,adjustInput].forEach(el=>el.addEventListener('input',calculate));
+  $('copy').addEventListener('click',async()=>{
+    const r=calculate(); if(!r)return;
+    const text=`Invoice date: ${iso(r.start)}\nPayment terms: ${r.n} ${r.unit} days\nDue date: ${iso(r.due)}`;
+    const btn=$('copy');
+    try{await navigator.clipboard.writeText(text);btn.textContent='Copied!';}
+    catch{btn.textContent='Copy unavailable';}
+    setTimeout(()=>btn.textContent='Copy result',1600);
+  });
+  $('reset').addEventListener('click',()=>{dateInput.value='';termsInput.value='14';unitInput.value='calendar';adjustInput.value='none';calculate();});
+  const now=new Date();dateInput.value=iso(new Date(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())));
+  $('year').textContent=new Date().getFullYear();calculate();
+})();
+</script>
+</body>
+</html>
