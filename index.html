@@ -1,0 +1,636 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Google Search Console: paste your verification <meta name="google-site-verification" content="..." /> tag on the line below -->
+
+  <title>pocket-util — Small, Fast Local-First Web Utilities</title>
+  <meta
+    name="description"
+    content="Small, fast web utilities that run 100% locally in your browser. Zero uploads, zero tracking, and free to use—starting with AU CSV Cleaner for Australian bank and Square exports."
+  />
+  <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)" />
+  <link rel="canonical" href="https://pocket-util.github.io/" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="pocket-util — Small, Fast Local-First Web Utilities" />
+  <meta
+    property="og:description"
+    content="Small, fast web utilities that run 100% locally in your browser. Zero uploads. Zero tracking."
+  />
+  <meta property="og:url" content="https://pocket-util.github.io/" />
+
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f172a'/%3E%3Crect x='9' y='10' width='14' height='12' rx='3' fill='none' stroke='%23f8fafc' stroke-width='2.2'/%3E%3Cpath d='M13 10v12' stroke='%2338bdf8' stroke-width='2.2'/%3E%3C/svg%3E"
+  />
+
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-muted: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --accent: #0f172a;
+      --accent-hover: #1e293b;
+      --pill-bg: #ecfdf5;
+      --pill-border: #a7f3d0;
+      --pill-text: #047857;
+      --pill-dot: #10b981;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 10px 24px -12px rgba(15, 23, 42, 0.14), 0 2px 6px rgba(15, 23, 42, 0.04);
+      --radius: 14px;
+      --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --bg: #0b1120;
+        --surface: #111827;
+        --surface-muted: #1e293b;
+        --border: #1e293b;
+        --border-strong: #334155;
+        --text: #f8fafc;
+        --text-secondary: #cbd5e1;
+        --text-muted: #94a3b8;
+        --accent: #f8fafc;
+        --accent-hover: #e2e8f0;
+        --pill-bg: rgba(16, 185, 129, 0.12);
+        --pill-border: rgba(52, 211, 153, 0.35);
+        --pill-text: #6ee7b7;
+        --pill-dot: #34d399;
+        --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.28);
+        --shadow-md: 0 12px 28px -12px rgba(0, 0, 0, 0.55);
+      }
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-muted: #1e293b;
+      --border: #1e293b;
+      --border-strong: #334155;
+      --text: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --accent: #f8fafc;
+      --accent-hover: #e2e8f0;
+      --pill-bg: rgba(16, 185, 129, 0.12);
+      --pill-border: rgba(52, 211, 153, 0.35);
+      --pill-text: #6ee7b7;
+      --pill-dot: #34d399;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.28);
+      --shadow-md: 0 12px 28px -12px rgba(0, 0, 0, 0.55);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    a {
+      color: inherit;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Header */
+    .site-header {
+      padding: 28px 0 0;
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      font-family: var(--font-mono);
+      font-size: 0.95rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--text);
+      color: var(--bg);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-mark svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .theme-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      border-radius: 999px;
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .theme-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .theme-btn:focus-visible,
+    .tool-card:focus-visible {
+      outline: 2px solid var(--text);
+      outline-offset: 2px;
+    }
+
+    .theme-btn svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    /* Main */
+    main {
+      flex: 1 0 auto;
+    }
+
+    .hero {
+      padding: 40px 0 28px;
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: clamp(2rem, 5vw, 2.75rem);
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      line-height: 1.1;
+      color: var(--text);
+    }
+
+    .hero p {
+      margin: 14px 0 0;
+      max-width: 540px;
+      font-size: 1.0625rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    /* Tool Grid */
+    .tools-section {
+      padding: 6px 0 38px;
+    }
+
+    .section-label {
+      margin: 0 0 16px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+    }
+
+    .tool-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .tool-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 210px;
+      padding: 24px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      text-decoration: none;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+
+    a.tool-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-md);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .card-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text);
+      flex-shrink: 0;
+    }
+
+    .card-icon svg {
+      width: 19px;
+      height: 19px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      background: var(--pill-bg);
+      border: 1px solid var(--pill-border);
+      color: var(--pill-text);
+      white-space: nowrap;
+    }
+
+    .pill-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--pill-dot);
+    }
+
+    .card-title {
+      margin: 0 0 8px;
+      font-size: 1.125rem;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .card-desc {
+      margin: 0;
+      font-size: 0.9375rem;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    .card-footer {
+      margin-top: 20px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .card-path {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    .card-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.16s ease;
+    }
+
+    a.tool-card:hover .card-cta {
+      transform: translateX(2px);
+    }
+
+    .card-cta svg {
+      width: 15px;
+      height: 15px;
+    }
+
+    /* Placeholder Card */
+    .tool-card.placeholder {
+      background: transparent;
+      border-style: dashed;
+      border-color: var(--border-strong);
+      box-shadow: none;
+      justify-content: center;
+      align-items: flex-start;
+      color: var(--text-muted);
+    }
+
+    .tool-card.placeholder .card-title {
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .tool-card.placeholder .card-desc {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    /* FAQ */
+    .faq-section {
+      padding: 24px 0 30px;
+      border-top: 1px solid var(--border);
+    }
+
+    .faq-list {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 24px;
+      margin: 0;
+    }
+
+    .faq-item dt {
+      margin: 0 0 6px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .faq-item dd {
+      margin: 0;
+      font-size: 0.875rem;
+      line-height: 1.55;
+      color: var(--text-secondary);
+    }
+
+    /* Footer */
+    .site-footer {
+      border-top: 1px solid var(--border);
+      padding: 18px 0 24px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px 24px;
+    }
+
+    .footer-promise {
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    /* Responsive */
+    @media (max-width: 720px) {
+      .hero {
+        padding: 40px 0 28px;
+      }
+
+      .tool-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .faq-list {
+        grid-template-columns: 1fr;
+        gap: 18px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .container {
+        padding: 0 18px;
+      }
+
+      .tool-card {
+        min-height: auto;
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="./" aria-label="pocket-util home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="5" width="16" height="14" rx="3" />
+            <line x1="9.5" y1="5" x2="9.5" y2="19" />
+          </svg>
+        </span>
+        <span>pocket-util</span>
+      </a>
+
+      <button
+        id="theme-toggle"
+        class="theme-btn"
+        type="button"
+        aria-label="Toggle colour theme"
+        title="Toggle colour theme"
+      >
+        <svg id="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: none;">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+        </svg>
+        <svg id="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <h1>pocket-util</h1>
+        <p>Small, fast web utilities that run 100% locally in your browser.</p>
+      </div>
+    </section>
+
+    <section class="tools-section" aria-labelledby="tools-heading">
+      <div class="container">
+        <h2 id="tools-heading" class="section-label">Utilities</h2>
+
+        <div class="tool-grid">
+          <a class="tool-card" href="./au-csv-cleaner/">
+            <div>
+              <div class="card-top">
+                <span class="card-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <polyline points="14 2 14 8 20 8" />
+                    <line x1="8" y1="13" x2="16" y2="13" />
+                    <line x1="8" y1="17" x2="13" y2="17" />
+                  </svg>
+                </span>
+                <span class="pill">
+                  <span class="pill-dot" aria-hidden="true"></span>
+                  Live
+                </span>
+              </div>
+              <h3 class="card-title">AU CSV Cleaner</h3>
+              <p class="card-desc">
+                Clean messy Australian bank &amp; Square CSV exports, normalise dates, and split GST (1/11th). Runs 100% locally.
+              </p>
+            </div>
+            <div class="card-footer">
+              <span class="card-path">/au-csv-cleaner/</span>
+              <span class="card-cta">
+                Open tool
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                  <polyline points="12 5 19 12 12 19" />
+                </svg>
+              </span>
+            </div>
+          </a>
+
+          <div class="tool-card placeholder" aria-label="Upcoming utilities">
+            <h3 class="card-title">More tools coming soon</h3>
+            <p class="card-desc">
+              Additional single-purpose, zero-upload browser utilities will be added here over time.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="faq-section" aria-labelledby="faq-heading">
+      <div class="container">
+        <h2 id="faq-heading" class="section-label">FAQ</h2>
+        <dl class="faq-list">
+          <div class="faq-item">
+            <dt>Are my files uploaded?</dt>
+            <dd>No. Every utility processes your data entirely inside your own browser, so files never leave your device.</dd>
+          </div>
+          <div class="faq-item">
+            <dt>Are these free?</dt>
+            <dd>Yes. All tools on pocket-util are free to use with no accounts, sign-ups, or paywalls.</dd>
+          </div>
+          <div class="faq-item">
+            <dt>Who built this?</dt>
+            <dd>An independent developer making simple, privacy-first static tools hosted openly on GitHub Pages.</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span class="footer-promise">Zero uploads. Zero tracking.</span>
+      <span>&copy; <span id="year">2027</span> pocket-util</span>
+      <!-- Optional tip-jar link: add an unobtrusive link here later (e.g. <a href="https://...">Support</a>) -->
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var yearEl = document.getElementById("year");
+      if (yearEl) {
+        yearEl.textContent = String(new Date().getFullYear());
+      }
+
+      var root = document.documentElement;
+      var btn = document.getElementById("theme-toggle");
+      var sun = document.getElementById("icon-sun");
+      var moon = document.getElementById("icon-moon");
+
+      function getEffectiveTheme() {
+        var saved = root.getAttribute("data-theme");
+        if (saved === "dark" || saved === "light") return saved;
+        return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches
+          ? "dark"
+          : "light";
+      }
+
+      function syncIcons() {
+        var isDark = getEffectiveTheme() === "dark";
+        if (sun) sun.style.display = isDark ? "block" : "none";
+        if (moon) moon.style.display = isDark ? "none" : "block";
+      }
+
+      try {
+        var stored = window.localStorage.getItem("pocket-util-theme");
+        if (stored === "dark" || stored === "light") {
+          root.setAttribute("data-theme", stored);
+        }
+      } catch (e) {}
+
+      syncIcons();
+
+      if (btn) {
+        btn.addEventListener("click", function () {
+          var next = getEffectiveTheme() === "dark" ? "light" : "dark";
+          root.setAttribute("data-theme", next);
+          try {
+            window.localStorage.setItem("pocket-util-theme", next);
+          } catch (e) {}
+          syncIcons();
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
+```
